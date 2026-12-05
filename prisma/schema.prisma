@@ -1,0 +1,182 @@
+// Prisma schema: Rezwanul Haque portfolio + admin dashboard.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum SkillCategory {
+  FRONTEND
+  BACKEND
+  TOOLS
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+// ---------------------------------------------------------------------------
+// Admin account (seeded, no public sign-up)
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  readMessages Message[]
+}
+
+// ---------------------------------------------------------------------------
+// Profile: singleton row (id = "singleton")
+// ---------------------------------------------------------------------------
+
+model Profile {
+  id        String   @id @default("singleton")
+  name      String
+  title     String
+  bio       String   @db.Text
+  email     String
+  phone     String
+  location  String
+  github    String   @default("")
+  linkedin  String   @default("")
+  website   String   @default("")
+  avatar    String   @default("")
+  resumeUrl String   @default("")
+  available String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Skills
+// ---------------------------------------------------------------------------
+
+model Skill {
+  id          String        @id @default(cuid())
+  name        String
+  category    SkillCategory
+  level       SkillLevel    @default(BEGINNER)
+  proficiency Int           @default(0) // 0-100
+  icon        String        @default("FiCode")
+  order       Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([category, order])
+}
+
+// ---------------------------------------------------------------------------
+// Experience
+// ---------------------------------------------------------------------------
+
+model Experience {
+  id          String   @id @default(cuid())
+  role        String
+  company     String
+  startDate   String   // free text, e.g. "2022"
+  endDate     String   // free text, e.g. "Present"
+  period      String   @default("")
+  description String   @db.Text
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([order])
+}
+
+// ---------------------------------------------------------------------------
+// Projects
+// ---------------------------------------------------------------------------
+
+model Project {
+  id               String              @id @default(cuid())
+  slug             String              @unique
+  title            String
+  subtitle         String              @default("")
+  image            String              @default("")
+  briefDescription String              @default("")
+  content          String              @db.Text @default("")
+  published        Boolean             @default(false)
+  order            Int                 @default(0)
+
+  technologies ProjectTechnology[]
+  links        ProjectLinks?
+  challenges   ProjectChallenge[]
+  futurePlans  ProjectFuturePlan[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([published, order])
+}
+
+model ProjectTechnology {
+  id        String  @id @default(cuid())
+  name      String
+  fullWidth Boolean @default(false)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  @@index([projectId])
+}
+
+model ProjectLinks {
+  id         String  @id @default(cuid())
+  live       String  @default("")
+  clientRepo String  @default("")
+  serverRepo String  @default("")
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId  String  @unique
+}
+
+model ProjectChallenge {
+  id        String  @id @default(cuid())
+  text      String
+  order     Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  @@index([projectId, order])
+}
+
+model ProjectFuturePlan {
+  id        String  @id @default(cuid())
+  text      String
+  order     Int     @default(0)
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId String
+
+  @@index([projectId, order])
+}
+
+// ---------------------------------------------------------------------------
+// Contact messages
+// ---------------------------------------------------------------------------
+
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String   @db.Text
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  readBy   User?   @relation(fields: [readById], references: [id], onDelete: SetNull)
+  readById String?
+
+  @@index([createdAt])
+  @@index([read])
+}
