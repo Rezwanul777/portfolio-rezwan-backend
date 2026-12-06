@@ -2,11 +2,11 @@
   "name": "rezwanul-portfolio-backend",
   "version": "1.0.0",
   "description": "Backend API for Rezwanul Haque's portfolio and admin dashboard (Express + TypeScript + Prisma + PostgreSQL)",
-  "main": "dist/server.js",
+  "main": "dist/src/server.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
     "build": "prisma generate && tsc -p tsconfig.json",
-    "start": "node dist/server.js",
+    "start": "node dist/src/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

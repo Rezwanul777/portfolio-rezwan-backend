@@ -12,7 +12,6 @@ import { profileRouter } from './modules/profile/profile.routes';
 import { projectsRouter } from './modules/projects/projects.routes';
 import { skillsRouter } from './modules/skills/skills.routes';
 
-/** Express app factory: security headers, CORS, JSON parsing, module routers, errors. */
 export function createApp(): Application {
   const app = express();
 
@@ -24,14 +23,23 @@ export function createApp(): Application {
       allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   );
+
   app.use(express.json({ limit: '1mb' }));
   app.use(express.urlencoded({ extended: true }));
+
+  app.get('/', (_req, res) => {
+    res.redirect(`${API_PREFIX}/health`);
+  });
 
   app.get(`${API_PREFIX}/health`, (_req, res) => {
     res.json({
       success: true,
       message: 'OK',
-      data: { status: 'healthy', timestamp: new Date().toISOString(), environment: env.NODE_ENV },
+      data: {
+        status: 'healthy',
+        timestamp: new Date().toISOString(),
+        environment: env.NODE_ENV,
+      },
     });
   });
 
@@ -47,3 +55,5 @@ export function createApp(): Application {
 
   return app;
 }
+
+export default createApp();
